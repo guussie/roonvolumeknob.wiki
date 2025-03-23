@@ -98,7 +98,9 @@ Paste the code below:
     const express = require('express');
     const bodyParser = require('body-parser');
     const { spawn } = require('child_process');
-    
+    const fs = require('fs');
+    const path = require('path');
+
     // Global variables
     let roon = null;
     let roonCore = null;
@@ -108,10 +110,45 @@ Paste the code below:
     let selectedOutput = null;
     let currentVolume = 50;
     
+    // Function to save configuration
+    function saveConfig() {
+        const config = {
+            selectedZone: selectedZone,
+            lastUpdated: new Date().toISOString()
+        };
+    
+        try {
+            fs.writeFileSync(CONFIG_FILE, JSON.stringify(config, null, 2));
+            console.log("Configuration saved");
+        } catch (err) {
+            console.error("Error saving configuration:", err);
+        }
+    }
+    
+    // Function to load configuration
+    function loadConfig() {
+        try {
+            if (fs.existsSync(CONFIG_FILE)) {
+                const configData = fs.readFileSync(CONFIG_FILE, 'utf8');
+                const config = JSON.parse(configData);
+            
+                if (config.selectedZone) {
+                    selectedZone = config.selectedZone;
+                    console.log("Loaded saved zone:", selectedZone);
+                    // Note: we'll update the output after zones are loaded
+                }
+            } else {
+                console.log("No saved configuration found");
+            }
+        } catch (err) {
+            console.error("Error loading configuration:", err);
+        }
+    }
+    
     // Create the Roon API instance
     roon = new RoonApi({
         extension_id: "com.roonvolume.bluetooth",
-        display_name: "Bluetooth Volume Control",
+        display_name: "Bluetooth Volume Control Fosi Audio VOL20",
         display_version: "1.0.0",
         publisher: "Roon Volume Control",
         email: "your@email.com",
@@ -261,10 +298,16 @@ Paste the code below:
             const zoneName = zoneList[zoneId].display_name;
             svc_status.set_status(`Controlling zone: ${zoneName}`, false);
             console.log(`Selected zone: ${zoneName} (${zoneId})`);
+        
+            // Save the configuration
+            saveConfig();
         } else {
             selectedZone = null;
             selectedOutput = null;
             svc_status.set_status("No zone selected", false);
+
+            // Save the configuration (clearing the selection)
+            saveConfig();
         }
         
         res.redirect('/');
@@ -358,6 +401,9 @@ Paste the code below:
         required_services: [RoonApiTransport],
         provided_services: [svc_status]
     });
+
+    // Load saved configuration
+    loadConfig();
     
     // Start the app
     app.listen(PORT, () => {
