@@ -8,35 +8,35 @@ The Roon Zone can be selected through a simple web interface.
     const RoonApi = require("node-roon-api");
     const RoonApiSettings = require("node-roon-api-settings");
     const RoonApiStatus = require("node-roon-api-status");
-const RoonApiTransport = require("node-roon-api-transport");
-const express = require('express');
-const bodyParser = require('body-parser');
-const { spawn } = require('child_process');
-
-// Global variables
-let roon = null;
-let roonCore = null;
-let transport = null;
-let zoneList = {};
-let selectedZone = null;
-let selectedOutput = null;
-let currentVolume = 50;
-
-// Create the Roon API instance
-roon = new RoonApi({
-    extension_id: "com.roonvolume.bluetooth",
-    display_name: "Bluetooth Volume Control",
-    display_version: "1.0.0",
-    publisher: "Roon Volume Control",
-    email: "your@email.com",
+    const RoonApiTransport = require("node-roon-api-transport");
+    const express = require('express');
+    const bodyParser = require('body-parser');
+    const { spawn } = require('child_process');
     
-    core_paired: function(core) {
-        console.log("Core paired:", core.display_name);
-        roonCore = core;
-        transport = core.services.RoonApiTransport;
+    // Global variables
+    let roon = null;
+    let roonCore = null;
+    let transport = null;
+    let zoneList = {};
+    let selectedZone = null;
+    let selectedOutput = null;
+    let currentVolume = 50;
+    
+    // Create the Roon API instance
+    roon = new RoonApi({
+        extension_id: "com.roonvolume.bluetooth",
+        display_name: "Bluetooth Volume Control",
+        display_version: "1.0.0",
+        publisher: "Roon Volume Control",
+        email: "your@email.com",
         
-        // Get zones
-        transport.subscribe_zones((response, body) => {
+        core_paired: function(core) {
+            console.log("Core paired:", core.display_name);
+            roonCore = core;
+            transport = core.services.RoonApiTransport;
+            
+            // Get zones
+            transport.subscribe_zones((response, body) => {
             if (response === "Subscribed") {
                 if (body.zones) {
                     zoneList = {};
