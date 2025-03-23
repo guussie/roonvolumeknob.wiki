@@ -398,4 +398,34 @@ When you find your device, note the event number and update the btDevicePath var
       }
     }
 
+### Step 6: Make the service run automatically at startup
+
+    # Create a systemd service file
+    sudo nano /etc/systemd/system/roon-volume.service
+
+Paste the below code into the service file:
+
+    [Unit]
+    Description=Roon Bluetooth Volume Control
+    After=network.target
+    
+    [Service]
+    WorkingDirectory=/home/pi/roon-volume-control
+    ExecStart=/usr/bin/node app.js
+    Restart=always
+    User=pi
+    Environment=PATH=/usr/bin:/usr/local/bin
+    Environment=NODE_ENV=production
+    
+    [Install]
+    WantedBy=multi-user.target
+
+Save the file (Ctrl+X, then Y, Enter), then enable and start the service:
+
+    sudo systemctl enable roon-volume
+    sudo systemctl start roon-volume
+
+This will make your Roon Bluetooth Volume Control start automatically at boot. You can check its status with:
+
+    sudo systemctl status roon-volume
 
