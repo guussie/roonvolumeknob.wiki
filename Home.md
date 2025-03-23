@@ -7,9 +7,72 @@ The Roon Zone can be selected through a simple web interface.
 
 This application is implemented on a Raspberry Pi 4, using the RPi Bluetooth interface.
 
+Make sure your RPi is available and properly initiated, with SSH access. Also make sure your Fosi Audio VOL20 knob is charged and available.
 
+Once you have SSH access to your Raspberry Pi:
+
+### Step 1: Setting up Bluetooth on Raspberry Pi
+
+    sudo apt-get update
+    sudo apt-get upgrade
+
+    # Install Bluetooth packages
+    sudo apt-get install bluetooth bluez bluez-tools rfkill
+
+    # Enable and start the Bluetooth service
+    sudo systemctl enable bluetooth
+    sudo systemctl start bluetooth
+
+    # Check if Bluetooth is running
+    sudo systemctl status bluetooth
+
+### Step 2: Pairing the VOL20 with Raspberry Pi
+
+    # Enter Bluetooth control
+    sudo bluetoothctl
+
+    # In the bluetoothctl console:
+    # Turn on the agent
+    agent on
+
+    # Set default-agent
+    default-agent
+
+    # Scan for devices
+    scan on
+
+    # Wait for your VOL20 to appear (note the MAC address)
+    # When you see it, pair with it (replace XX:XX:XX:XX:XX:XX with your device's MAC)
+    pair XX:XX:XX:XX:XX:XX
+
+    # Trust the device so it reconnects automatically
+    trust XX:XX:XX:XX:XX:XX
+
+    # Connect to the device
+    connect XX:XX:XX:XX:XX:XX
+
+    # Exit bluetoothctl
+    exit
+
+Now your VOL20 knob is connected to your Raspberry Pi.
+
+### Step 3: Creating a Roon Extension
+
+Roon Extensions are built using Node.js. Let's set up the environment:
+
+    # Install Node.js and npm
+    sudo apt-get install nodejs npm
+
+    # Create a directory for your extension
     mkdir ~/roon-volume-control
     cd ~/roon-volume-control
+
+    # Initialize a new Node.js project
+    npm init -y
+
+    # Install required packages
+    npm install node-roon-api node-roon-api-settings node-roon-api-status node-roon-api-transport express body-parser
+
     nano app.js
 
 Paste the code below:
@@ -294,3 +357,45 @@ Paste the code below:
     startBluetoothMonitoring();
     
     console.log("Roon Bluetooth Volume Control started!");
+
+
+### Step 4: Identifying your Bluetooth device input
+
+The code above uses /dev/input/eventX to read from your Bluetooth device. You'll need to identify which event device corresponds to your VOL20:
+
+    # List all input devices
+    ls -la /dev/input/
+
+    # Install evtest to monitor events
+    sudo apt-get install evtest
+
+    # Test each event device until you find the VOL20
+    sudo evtest /dev/input/event0
+    # Try different numbers (event1, event2, etc.) until you find your device
+    # Press Ctrl+C to exit when testing each device
+
+When you find your device, note the event number and update the btDevicePath variable in the code.
+
+### Step 5: Create a package.json file
+
+    {
+      "name": "roon-bluetooth-volume-control",
+      "version": "1.0.0",
+      "description": "Control Roon volume using a Bluetooth volume knob",
+      "main": "app.js",
+      "scripts": {
+        "start": "node app.js"
+      },
+      "author": "Your Name",
+      "license": "MIT",
+      "dependencies": {
+        "body-parser": "^1.19.0",
+        "express": "^4.17.1",
+        "node-roon-api": "github:roonlabs/node-roon-api",
+        "node-roon-api-settings": "github:roonlabs/node-roon-api-settings",
+        "node-roon-api-status": "github:roonlabs/node-roon-api-status",
+        "node-roon-api-transport": "github:roonlabs/node-roon-api-transport"
+      }
+    }
+
+
