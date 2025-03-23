@@ -11,7 +11,7 @@ Make sure your RPi is available and properly initiated, with SSH access. Also ma
 
 Once you have followed the below process you can:
 
-* Set the Roon Zone in the web interface: http://[ip-address-of-your-raspberry-pi:3000]
+* Set the Roon Zone in the web interface: http://[ip-address-of-your-raspberry-pi]
 * Enable the service in your Roon Application
 * The Zone you have set will be saved on the Raspberry Pi and will persist even after a reboot
 * Control the Volume of the specified Roon Zone with the Volume Knob
