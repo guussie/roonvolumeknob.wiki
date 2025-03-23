@@ -491,3 +491,11 @@ This will make your Roon Bluetooth Volume Control start automatically at boot. Y
 
     sudo systemctl status roon-volume
 
+### Step 7: Make the web page easily accessible
+
+The device's web page is accessible on Port 3000. We can make it accessible from Port 80 so you don't need to add the port number. We do this by forwarding any requests on Port 80 to Port 3000, for security reasons.
+
+    sudo apt-get install iptables iptables-persistent
+    sudo iptables -t nat -A PREROUTING -p tcp --dport 80 -j REDIRECT --to-port 3000
+    sudo netfilter-persistent save
+
