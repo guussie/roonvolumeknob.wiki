@@ -1,7 +1,7 @@
 Welcome to the roonvolumeknob wiki!
 
 
-This wiki explains the process of using the Fosi Audio VOL20 Bluetooth knob to control volume for a specific Roon Zone.
+This wiki explains the process of using the [Fosi Audio VOL20 Bluetooth Knob](https://fosiaudio.com/products/vol20-bluetooth-volume-control-knob?_pos=1&_psq=vol20&_ss=e&_v=1.0) to control volume for a specific Roon Zone.
 
 The Roon Zone can be selected through a simple web interface.
 
