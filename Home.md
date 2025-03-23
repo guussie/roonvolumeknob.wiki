@@ -9,6 +9,14 @@ This application is implemented on a Raspberry Pi 4, using the RPi Bluetooth int
 
 Make sure your RPi is available and properly initiated, with SSH access. Also make sure your Fosi Audio VOL20 knob is charged and available.
 
+Once you have followed the below process you can:
+
+    Set the Roon Zone in the web interface: http://[ip-address-of-your-raspberry-pi:3000]
+    
+    Enable the service in your Roon Application
+    
+    The Zone you have set will be saved on the Raspberry Pi and will persist even after a reboot
+
 Once you have SSH access to your Raspberry Pi:
 
 ### Step 1: Setting up Bluetooth on Raspberry Pi
