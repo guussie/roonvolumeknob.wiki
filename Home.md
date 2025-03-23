@@ -11,17 +11,14 @@ Make sure your RPi is available and properly initiated, with SSH access. Also ma
 
 Once you have followed the below process you can:
 
-    Set the Roon Zone in the web interface: http://[ip-address-of-your-raspberry-pi:3000]
-    
-    Enable the service in your Roon Application
-    
-    The Zone you have set will be saved on the Raspberry Pi and will persist even after a reboot
+* Set the Roon Zone in the web interface: http://[ip-address-of-your-raspberry-pi:3000]
+* Enable the service in your Roon Application
+* The Zone you have set will be saved on the Raspberry Pi and will persist even after a reboot
 
 What is not possible:
 
-    The Fosi Audio Bluetooth Knob doesn't seem to transmit its battery status, so you will not be able to see the battery status. You will need to charge the Knob from time to time.
-
-    I have not managed to make the Zone information for the know visible in the Extension in the Roon Application. So this information can only be accessed through the web interface. Maybe someone else can figure out if this is possible.
+* The Fosi Audio Bluetooth Knob doesn't seem to transmit its battery status, so you will not be able to see the battery status. You will need to charge the Knob from time to time.
+* I have not managed to make the Zone information for the know visible in the Extension in the Roon Application. So this information can only be accessed through the web interface. Maybe someone else can figure out if this is possible.
 
 
 ## Implementation
