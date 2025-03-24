@@ -22,6 +22,7 @@ What is not possible:
 * The Fosi Audio Bluetooth Knob doesn't seem to transmit its battery status, so you will not be able to see the battery status. You will need to charge the Knob from time to time.
 * I have not managed to make the Zone information for the know visible in the Extension in the Roon Application. So this information can only be accessed through the web interface. Maybe someone else can figure out if this is possible.
 
+# WARNING : This software is still buggy, so try and troubleshoot on your own. A stable version will be published as soon as it is available.
 
 ## Implementation
  
