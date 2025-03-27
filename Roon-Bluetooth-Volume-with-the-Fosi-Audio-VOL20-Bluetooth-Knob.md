@@ -55,6 +55,8 @@ Once you have SSH access to your Raspberry Pi:
     # Set default-agent
     default-agent
 
+    # switch on the Fosi Audio Bleutooth knob and press the side button with the Bluetooth icon twice
+
     # Scan for devices
     scan on
 
