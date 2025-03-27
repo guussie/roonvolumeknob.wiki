@@ -443,6 +443,10 @@ When you find your device, note the event number and update the btDevicePath var
 
 ### Step 5: Create a package.json file
 
+    nano package.json
+    
+Paste the code below:
+
     {
       "name": "roon-bluetooth-volume-control",
       "version": "1.0.0",
