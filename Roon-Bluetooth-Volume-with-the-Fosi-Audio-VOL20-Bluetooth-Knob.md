@@ -106,7 +106,7 @@ I have noticed that this last command doesn't always work. You may have to insta
 Paste the code below:
 
     
-`const RoonApi = require("node-roon-api");
+const RoonApi = require("node-roon-api");
 const RoonApiStatus = require("node-roon-api-status");
 const RoonApiTransport = require("node-roon-api-transport");
 const express = require('express');
@@ -825,7 +825,9 @@ roon.start_discovery();
 // Start Bluetooth monitoring
 startBluetoothMonitoring();
 
-console.log("Roon Bluetooth Volume Control started!");`
+console.log("Roon Bluetooth Volume Control started!");
+
+
 
 ### Step 4: Identifying your Bluetooth device input
 
