@@ -105,181 +105,181 @@ I have noticed that this last command doesn't always work. You may have to insta
 
 Paste the code below:
 
+  
+    const RoonApi = require("node-roon-api");
+    const RoonApiStatus = require("node-roon-api-status");
+    const RoonApiTransport = require("node-roon-api-transport");
+    const express = require('express');
+    const bodyParser = require('body-parser');
+    const { spawn, exec } = require('child_process');
+    const fs = require('fs');
+    const path = require('path');
+    const os = require('os');
+    const http = require('http');
+    const https = require('https');
     
-const RoonApi = require("node-roon-api");
-const RoonApiStatus = require("node-roon-api-status");
-const RoonApiTransport = require("node-roon-api-transport");
-const express = require('express');
-const bodyParser = require('body-parser');
-const { spawn, exec } = require('child_process');
-const fs = require('fs');
-const path = require('path');
-const os = require('os');
-const http = require('http');
-const https = require('https');
-
-// Configuration files
-const CONFIG_FILE = path.join(__dirname, 'config.json');
-const WEBHOOK_CONFIG_FILE = path.join(__dirname, 'webhook-config.json');
-
-// Global variables
-let roon = null;
-let roonCore = null;
-let transport = null;
-let zoneList = {};
-let selectedZone = null;
-let selectedOutput = null;
-let currentVolume = 50;
-let initialVolumeSet = false;
-let webhookUrl = null;
-
-// Function to save configuration
-function saveConfig() {
-    const config = {
-        selectedZone: selectedZone,
-        lastUpdated: new Date().toISOString()
-    };
+    // Configuration files
+    const CONFIG_FILE = path.join(__dirname, 'config.json');
+    const WEBHOOK_CONFIG_FILE = path.join(__dirname, 'webhook-config.json');
     
-    try {
-        fs.writeFileSync(CONFIG_FILE, JSON.stringify(config, null, 2));
-        console.log("Configuration saved");
-    } catch (err) {
-        console.error("Error saving configuration:", err);
-    }
-}
-
-// Function to load configuration
-function loadConfig() {
-    try {
-        if (fs.existsSync(CONFIG_FILE)) {
-            const configData = fs.readFileSync(CONFIG_FILE, 'utf8');
-            const config = JSON.parse(configData);
-            
-            if (config.selectedZone) {
-                selectedZone = config.selectedZone;
-                console.log("Loaded saved zone:", selectedZone);
-                // Note: we'll validate this zone exists later when zones are loaded
-            }
-        } else {
-            console.log("No saved configuration found");
+    // Global variables
+    let roon = null;
+    let roonCore = null;
+    let transport = null;
+    let zoneList = {};
+    let selectedZone = null;
+    let selectedOutput = null;
+    let currentVolume = 50;
+    let initialVolumeSet = false;
+    let webhookUrl = null;
+    
+    // Function to save configuration
+    function saveConfig() {
+        const config = {
+            selectedZone: selectedZone,
+            lastUpdated: new Date().toISOString()
+        };
+    
+        try {
+            fs.writeFileSync(CONFIG_FILE, JSON.stringify(config, null, 2));
+            console.log("Configuration saved");
+        } catch (err) {
+            console.error("Error saving configuration:", err);
         }
-    } catch (err) {
-        console.error("Error loading configuration:", err);
     }
-}
-
-// Function to save webhook configuration
-function saveWebhookConfig() {
-    const config = {
-        webhookUrl: webhookUrl,
-        lastUpdated: new Date().toISOString()
-    };
     
-    try {
-        fs.writeFileSync(WEBHOOK_CONFIG_FILE, JSON.stringify(config, null, 2));
-        console.log("Webhook configuration saved");
-    } catch (err) {
-        console.error("Error saving webhook configuration:", err);
-    }
-}
-
-// Function to load webhook configuration
-function loadWebhookConfig() {
-    try {
-        if (fs.existsSync(WEBHOOK_CONFIG_FILE)) {
-            const configData = fs.readFileSync(WEBHOOK_CONFIG_FILE, 'utf8');
-            const config = JSON.parse(configData);
+    // Function to load configuration
+    function loadConfig() {
+        try {
+            if (fs.existsSync(CONFIG_FILE)) {
+                const configData = fs.readFileSync(CONFIG_FILE, 'utf8');
+                const config = JSON.parse(configData);
             
-            if (config.webhookUrl) {
-                webhookUrl = config.webhookUrl;
-                console.log("Loaded webhook URL:", webhookUrl);
-            }
-        } else {
-            console.log("No webhook configuration found");
-        }
-    } catch (err) {
-        console.error("Error loading webhook configuration:", err);
-    }
-}
-
-// Function to find the VOL20 device
-function findVOL20Device() {
-    return new Promise((resolve, reject) => {
-        // First check if the Bluetooth device is connected
-        exec('bluetoothctl devices | grep -i "VOL20"', (error, stdout, stderr) => {
-            console.log("Checking bluetooth devices...");
-            
-            if (!error && stdout.trim()) {
-                const btDeviceMatch = stdout.match(/([0-9A-F:]{17})\s+VOL20/i);
-                if (btDeviceMatch) {
-                    const btAddress = btDeviceMatch[1];
-                    console.log(`Found VOL20 with address: ${btAddress}`);
-                    
-                    // Check if the device is connected
-                    exec(`bluetoothctl info ${btAddress} | grep "Connected: yes"`, (err, out) => {
-                        if (!err && out.includes("Connected: yes")) {
-                            console.log("VOL20 is connected");
-                            
-                            // Now let's find the input device
-                            exec('ls -l /dev/input/event*', (err2, out2) => {
-                                if (!err2) {
-                                    // Get all event devices
-                                    const eventDevs = out2.match(/event\d+/g);
-                                    if (eventDevs && eventDevs.length > 0) {
-                                        // Check each device to identify VOL20
-                                        identifyVOL20Device(eventDevs)
-                                            .then(device => {
-                                                if (device) {
-                                                    console.log(`Found VOL20 on device: ${device}`);
-                                                    resolve(`/dev/input/${device}`);
-                                                } else {
-                                                    // If we couldn't positively identify VOL20, use heuristics
-                                                    console.log("Could not positively identify VOL20 device, using heuristics...");
-                                                    
-                                                    // In many scenarios, VOL20 is either event0 or the highest numbered event
-                                                    // First check if we have event0
-                                                    if (eventDevs.includes('event0')) {
-                                                        console.log("Using event0 as fallback for VOL20");
-                                                        resolve('/dev/input/event0');
-                                                    } else {
-                                                        // Otherwise, use the highest numbered event device (most recently connected)
-                                                        const sortedDevs = [...eventDevs].sort((a, b) => {
-                                                            return parseInt(b.replace('event', '')) - 
-                                                                parseInt(a.replace('event', ''));
-                                                        });
-                                                        
-                                                        console.log(`Using most recent event device (${sortedDevs[0]}) as fallback for VOL20`);
-                                                        resolve(`/dev/input/${sortedDevs[0]}`);
-                                                    }
-                                                }
-                                            });
-                                    } else {
-                                        console.log("No event devices found. Using fallback.");
-                                        resolve('/dev/input/event0');
-                                    }
-                                } else {
-                                    console.log("Error listing input devices. Using fallback.");
-                                    resolve('/dev/input/event0');
-                                }
-                            });
-                        } else {
-                            console.log("VOL20 is not connected. Please check your Bluetooth connection.");
-                            // Fallback to a default device
-                            resolve('/dev/input/event0');
-                        }
-                    });
-                } else {
-                    console.log("VOL20 device not found in bluetoothctl devices list");
-                    resolve('/dev/input/event0');
+                if (config.selectedZone) {
+                    selectedZone = config.selectedZone;
+                    console.log("Loaded saved zone:", selectedZone);
+                    // Note: we'll validate this zone exists later when zones are loaded
                 }
             } else {
-                console.log("Error listing Bluetooth devices or VOL20 not found");
-                resolve('/dev/input/event0');
+                console.log("No saved configuration found");
             }
+        } catch (err) {
+            console.error("Error loading configuration:", err);
+        }
+    }
+    
+    // Function to save webhook configuration
+    function saveWebhookConfig() {
+        const config = {
+            webhookUrl: webhookUrl,
+            lastUpdated: new Date().toISOString()
+        };
+    
+        try {
+            fs.writeFileSync(WEBHOOK_CONFIG_FILE, JSON.stringify(config, null, 2));
+            console.log("Webhook configuration saved");
+        } catch (err) {
+            console.error("Error saving webhook configuration:", err);
+        }
+    }
+    
+    // Function to load webhook configuration
+    function loadWebhookConfig() {
+        try {
+            if (fs.existsSync(WEBHOOK_CONFIG_FILE)) {
+                const configData = fs.readFileSync(WEBHOOK_CONFIG_FILE, 'utf8');
+                const config = JSON.parse(configData);
+             
+                if (config.webhookUrl) {
+                    webhookUrl = config.webhookUrl;
+                    console.log("Loaded webhook URL:", webhookUrl);
+                }
+            } else {
+                console.log("No webhook configuration found");
+            }
+        } catch (err) {
+            console.error("Error loading webhook configuration:", err);
+        }
+    }
+    
+    // Function to find the VOL20 device
+    function findVOL20Device() {
+        return new Promise((resolve, reject) => {
+            // First check if the Bluetooth device is connected
+            exec('bluetoothctl devices | grep -i "VOL20"', (error, stdout, stderr) => {
+                console.log("Checking bluetooth devices...");
+            
+                if (!error && stdout.trim()) {
+                    const btDeviceMatch = stdout.match(/([0-9A-F:]{17})\s+VOL20/i);
+                    if (btDeviceMatch) {
+                        const btAddress = btDeviceMatch[1];
+                        console.log(`Found VOL20 with address: ${btAddress}`);
+                    
+                        // Check if the device is connected
+                        exec(`bluetoothctl info ${btAddress} | grep "Connected: yes"`, (err, out) => {
+                            if (!err && out.includes("Connected: yes")) {
+                                console.log("VOL20 is connected");
+                            
+                                // Now let's find the input device
+                                exec('ls -l /dev/input/event*', (err2, out2) => {
+                                    if (!err2) {
+                                        // Get all event devices
+                                        const eventDevs = out2.match(/event\d+/g);
+                                        if (eventDevs && eventDevs.length > 0) {
+                                            // Check each device to identify VOL20
+                                            identifyVOL20Device(eventDevs)
+                                                .then(device => {
+                                                    if (device) {
+                                                        console.log(`Found VOL20 on device: ${device}`);
+                                                        resolve(`/dev/input/${device}`);
+                                                    } else {
+                                                        // If we couldn't positively identify VOL20, use heuristics
+                                                        console.log("Could not positively identify VOL20 device, using heuristics...");
+                                                    
+                                                        // In many scenarios, VOL20 is either event0 or the highest numbered event
+                                                        // First check if we have event0
+                                                        if (eventDevs.includes('event0')) {
+                                                            console.log("Using event0 as fallback for VOL20");
+                                                            resolve('/dev/input/event0');
+                                                        } else {
+                                                            // Otherwise, use the highest numbered event device (most recently connected)
+                                                            const sortedDevs = [...eventDevs].sort((a, b) => {
+                                                                return parseInt(b.replace('event', '')) - 
+                                                                    parseInt(a.replace('event', ''));
+                                                            });
+                                                        
+                                                            console.log(`Using most recent event device (${sortedDevs[0]}) as fallback for VOL20`);
+                                                            resolve(`/dev/input/${sortedDevs[0]}`);
+                                                        }
+                                                    }
+                                                });
+                                        } else {
+                                            console.log("No event devices found. Using fallback.");
+                                            resolve('/dev/input/event0');
+                                        }
+                                    } else {
+                                        console.log("Error listing input devices. Using fallback.");
+                                        resolve('/dev/input/event0');
+                                    }
+                                });
+                            } else {
+                                console.log("VOL20 is not connected. Please check your Bluetooth connection.");
+                                // Fallback to a default device
+                                resolve('/dev/input/event0');
+                            }
+                        });
+                    } else {
+                        console.log("VOL20 device not found in bluetoothctl devices list");
+                        resolve('/dev/input/event0');
+                    }
+                } else {
+                    console.log("Error listing Bluetooth devices or VOL20 not found");
+                    resolve('/dev/input/event0');
+                }
+            });
         });
-    });
-}
-
+    }
+    
 // Helper function to identify which event device is VOL20
 function identifyVOL20Device(eventDevs) {
     return new Promise((resolve) => {
