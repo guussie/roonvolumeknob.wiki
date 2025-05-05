@@ -97,9 +97,13 @@ Roon Extensions are built using Node.js. Let's set up the environment:
     npm init -y
 
     # Install required packages
-    npm install node-roon-api node-roon-api-settings node-roon-api-status node-roon-api-transport express body-parser
+    npm install express body-parser
 
-I have noticed that this last command doesn't always work. You may have to install the different applications individually. Ignore any error messages.
+    # Install Roon API packages from GitHub
+    npm install github:roonlabs/node-roon-api
+    npm install github:roonlabs/node-roon-api-status
+    npm install github:roonlabs/node-roon-api-transport
+    npm install gitHub:roonlabs/node-roon-api-settings
 
 Create the main Roon Volume application:
 
