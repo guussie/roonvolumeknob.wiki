@@ -103,7 +103,7 @@ Roon Extensions are built using Node.js. Let's set up the environment:
     npm install github:roonlabs/node-roon-api
     npm install github:roonlabs/node-roon-api-status
     npm install github:roonlabs/node-roon-api-transport
-    npm install gitHub:roonlabs/node-roon-api-settings
+    npm install github:roonlabs/node-roon-api-settings
 
 Create the main Roon Volume application:
 
