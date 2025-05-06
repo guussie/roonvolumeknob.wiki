@@ -120,20 +120,20 @@ Make sure to enter the following parameters:
 
 ### Step 4: Identifying your Bluetooth device input
 
-The code above uses /dev/input/eventX to read from your Bluetooth device. You'll need to identify which event device corresponds to your VOL20:
-
-    # List all input devices
-    ls -la /dev/input/
+The code above uses /dev/input/eventX to read from your Bluetooth device. You'll need to install some additional software. The code automatically identifies the correct device:
 
     # Install evtest to monitor events
     sudo apt-get install evtest
+
+In case you are curious, you can identify the Bluetooth device manually:
+
+    # List all input devices
+    ls -la /dev/input/
 
     # Test each event device until you find the VOL20
     sudo evtest /dev/input/event0
     # Try different numbers (event1, event2, etc.) until you find your device
     # Press Ctrl+C to exit when testing each device
-
-When you find your device, note the event number and update the btDevicePath variable in the code.
 
 ### Step 5: Create a package.json file
 
